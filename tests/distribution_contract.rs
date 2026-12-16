@@ -308,6 +308,13 @@ fn automation_covers_three_os_ci_and_one_stable_release() {
     for os in ["ubuntu-latest", "macos-latest", "windows-latest"] {
         assert!(ci.contains(os), "CI omits {os}");
     }
+    assert!(ci.contains("\n  workflow_dispatch:\n"));
+    for line in ci.lines().filter(|line| line.contains("macos-latest")) {
+        assert!(
+            line.contains("github.event_name == 'workflow_dispatch' &&"),
+            "macOS CI must run only when started by hand: {line}"
+        );
+    }
     for command in [
         "cargo fmt --all --check",
         "cargo clippy --locked --all-targets --all-features -- -D warnings",
